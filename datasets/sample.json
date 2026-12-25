@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "title": "Two Sum",
+    "slug": "two-sum",
+    "difficulty": "Easy",
+    "topics": ["Arrays", "Hashing"],
+    "collections": ["starter"],
+    "companies": [],
+    "premium": false
+  },
+  {
+    "id": 3,
+    "title": "Longest Substring Without Repeating Characters",
+    "slug": "longest-substring-without-repeating-characters",
+    "difficulty": "Medium",
+    "topics": ["Sliding Window"],
+    "collections": ["starter"],
+    "companies": [],
+    "premium": false
+  },
+  {
+    "id": 124,
+    "title": "Binary Tree Maximum Path Sum",
+    "slug": "binary-tree-maximum-path-sum",
+    "difficulty": "Hard",
+    "topics": ["Trees", "DFS"],
+    "collections": ["starter"],
+    "companies": [],
+    "premium": false
+  },
+  {
+    "id": 206,
+    "title": "Reverse Linked List",
+    "slug": "reverse-linked-list",
+    "difficulty": "Easy",
+    "topics": ["Linked List"],
+    "collections": ["starter"],
+    "companies": [],
+    "premium": false
+  },
+  {
+    "id": 322,
+    "title": "Coin Change",
+    "slug": "coin-change",
+    "difficulty": "Medium",
+    "topics": ["DP", "1D DP"],
+    "collections": ["starter"],
+    "companies": [],
+    "premium": false
+  }
+]

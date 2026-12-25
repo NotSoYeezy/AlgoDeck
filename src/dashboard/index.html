@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AlgoDeck · Practice</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <strong class="brand"
+          ><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+            <path fill="currentColor" d="M1 24 13 3h4l12 21h-6L15 9 7 24Z" />
+            <circle fill="white" cx="15" cy="21" r="3" /></svg
+          >AlgoDeck</strong
+        >
+        <nav>
+          <a href="#overview">Overview</a><a href="#history">History</a
+          ><a href="#library">Library</a>
+        </nav>
+        <small id="live">Connecting</small>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="overview">
+        <div class="heading">
+          <h1>Practice overview</h1>
+          <a href="#library" id="date"></a>
+        </div>
+        <div class="metrics" id="metrics"></div>
+        <article class="activity">
+          <div class="row">
+            <h2>Activity</h2>
+            <small id="year"></small>
+          </div>
+          <div class="scroll">
+            <div class="calendar">
+              <div class="weekdays">
+                <span>Mon</span><span>Wed</span><span>Fri</span>
+              </div>
+              <div id="grid"></div>
+            </div>
+          </div>
+          <div class="row legend">
+            <small id="hover">Rated attempts per day</small>
+            <div>
+              Less <i></i><i class="n1"></i><i class="n2"></i><i class="n3"></i
+              ><i class="n4"></i> More
+            </div>
+          </div>
+        </article>
+        <div class="pair">
+          <article>
+            <div class="row">
+              <h2>Solved by difficulty</h2>
+              <small id="total"></small>
+            </div>
+            <div id="difficulty"></div>
+          </article>
+          <article>
+            <div class="row">
+              <h2>Average solve time</h2>
+              <small>Last 8 weeks</small>
+            </div>
+            <div id="trend"></div>
+          </article>
+          <article>
+            <h2>Topic proficiency</h2>
+            <div id="topics"></div>
+          </article>
+          <article>
+            <div class="row">
+              <h2>Upcoming reviews</h2>
+              <a href="#history">All reviews →</a>
+            </div>
+            <div id="due"></div>
+          </article>
+        </div>
+      </section>
+      <section id="history" hidden>
+        <div class="heading"><h1>Practice history</h1></div>
+        <article>
+          <h2>Attempts</h2>
+          <div class="scroll" id="attempts"></div>
+        </article>
+        <article>
+          <h2>Mock interviews</h2>
+          <div class="scroll" id="mocks"></div>
+        </article>
+        <article>
+          <h2>Review schedule</h2>
+          <div id="reviews"></div>
+        </article>
+      </section>
+      <section id="library" hidden>
+        <div class="heading"><h1>Library & settings</h1></div>
+        <article id="solved-import">
+          <div class="row">
+            <h2>Import from NeetCode</h2>
+            <a
+              id="nc-bookmark"
+              draggable="true"
+              title="Drag to the bookmarks bar"
+              >AlgoDeck · Get solves</a
+            >
+          </div>
+          <p>
+            Drag the green link to your bookmarks bar once. Open a list below
+            and wait until your solved count appears. Click the saved bookmark
+            in the NeetCode tab, then return here to confirm.
+          </p>
+          <div class="nc-controls">
+            <select id="nc-list" aria-label="NeetCode list">
+              <option value="neetcode150">NeetCode 150</option>
+              <option value="blind75">Blind 75</option>
+              <option value="neetcode250">NeetCode 250</option>
+            </select>
+            <button id="nc-open">Open NeetCode</button>
+          </div>
+          <p id="nc-status" role="status">
+            Only solved links are transferred. Saved problems and notes stay on
+            NeetCode.
+          </p>
+          <div class="row">
+            <h2>Import solved problems</h2>
+            <button class="secondary" id="read-list">Choose file</button>
+          </div>
+          <p>
+            Paste only completed problems from LeetCode or NeetCode. Use one
+            title, slug or problem link per line, or a comma-separated list of
+            LeetCode IDs. You can also load a text file or a JSON array.
+          </p>
+          <textarea
+            id="solved-list"
+            rows="4"
+            placeholder="1. Two Sum&#10;https://neetcode.io/problems/duplicate-integer/question&#10;124, 206, 322"
+            aria-label="Solved problems"
+          ></textarea>
+          <div class="row">
+            <button id="preview-list">Preview matches</button
+            ><small id="import-count"></small>
+          </div>
+          <div id="matches" aria-live="polite"></div>
+        </article>
+        <article>
+          <h2>Practice settings</h2>
+          <form id="preferences">
+            <label>Time zone<input name="zone" required /></label
+            ><label
+              >Daily goal<input
+                name="goal"
+                type="number"
+                min="1"
+                max="999"
+                required /></label
+            ><label>Interview date<input name="interview" type="date" /></label
+            ><button>Save settings</button>
+          </form>
+        </article>
+        <article>
+          <div class="row">
+            <h2>Collections</h2>
+            <button id="import">Import JSON</button>
+          </div>
+          <p>
+            Import an array of problem records. Matching IDs merge collection
+            and company tags. Removing a collection keeps your problems and
+            history.
+          </p>
+          <div id="collections"></div>
+        </article>
+        <article>
+          <h2>Backups</h2>
+          <p>
+            Save all local practice data, including timers and preferences. Key
+            layouts and labels stay in Stream Deck.
+          </p>
+          <button id="backup">Download backup</button>
+          <button class="secondary" id="restore">Restore backup</button>
+        </article>
+        <article>
+          <div class="row">
+            <h2>Problems</h2>
+            <input
+              id="filter"
+              type="search"
+              placeholder="Search title, topic or tag"
+              aria-label="Search problems"
+            />
+          </div>
+          <div id="problems" class="scroll"></div>
+        </article>
+      </section>
+    </main>
+    <output hidden></output>
+    <script src="/client.js"></script>
+  </body>
+</html>
