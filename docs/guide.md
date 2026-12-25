@@ -167,6 +167,12 @@ Matching IDs update metadata and merge company and collection tags. A conflictin
 
 ## Backups and reset
 
+To start over with your current library, open **Library → Backups**, download a backup, then choose **Reset progress**. Review the counts and confirm. To undo a reset, restore the backup.
+
+- Reset clears attempts, review schedules, mock interviews, the selected problem and active timers. Your streak, study time and daily progress return to zero.
+- Imported solves and **Mark solved** checkmarks still count toward all-time progress. Problems, collections, settings, browser pairing and key layouts stay in place.
+- Practice attempts from a restored backup count as practice history and are cleared too.
+
 Use **Library → Backups → Download backup** before changing computers or resetting. The JSON file includes your library, attempts, reviews, imported solves, timers, and preferences. Export your layout separately through Stream Deck. Browser pairing stays on the original computer.
 
 **Restore backup replaces all local practice data, including any active timers.** Save a fresh backup before confirming. To add a collection without replacing history, use **Collections → Import JSON** instead.
@@ -176,7 +182,7 @@ Use **Library → Backups → Download backup** before changing computers or res
 | Windows | `%APPDATA%\AlgoDeck`                     |
 | macOS   | `~/Library/Application Support/AlgoDeck` |
 
-To start fresh while keeping your browser pairing and key layout, download a backup and fully quit Stream Deck, including its tray or menu bar process. Move `practice.sqlite`, `practice.sqlite-wal`, and `practice.sqlite-shm` together to a backup folder. Some files may be absent. Leave `practice.sqlite.browser` in place. Restart Stream Deck to create a fresh database with the bundled problems.
+To **clear imports and settings too**, download a backup and fully quit Stream Deck, including its tray or menu bar process. Move `practice.sqlite`, `practice.sqlite-wal`, and `practice.sqlite-shm` together to a backup folder. Some files may be absent. Leave `practice.sqlite.browser` in place to keep your browser pairing. Restart Stream Deck to create a fresh database with the bundled problems.
 
 ## Privacy
 

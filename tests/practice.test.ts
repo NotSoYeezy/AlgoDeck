@@ -95,6 +95,39 @@ afterEach(() => {
   for (const path of temp.splice(0))
     rmSync(path, { recursive: true, force: true });
 });
+test("progress reset keeps imports and preferences across a restart", () => {
+  const dir = mkdtempSync(join(tmpdir(), "deck-reset-"));
+  temp.push(dir);
+  const file = join(dir, "test.sqlite");
+  const { db, app } = create(file);
+  app.import([...sample, { ...sample[0], id: 98765, slug: "custom-problem" }]);
+  app.changeSolved([1, 98765]);
+  app.configure({ zone: "Europe/Warsaw", goal: 9, interview: "2027-01-05" });
+  app.press("topic", { topic: "Trees" }, t);
+  const expected = structuredClone(app.state);
+  app.trackTab({ site: "leetcode", slug: "two-sum" }, t);
+  app.press("good", {}, t + 1000);
+  app.press("pomodoro", {}, t + 2000);
+  app.press("mock", {}, t + 3000);
+  expect(app.state.reviews).toHaveLength(1);
+  expect(app.state.active?.mock).toBeTruthy();
+  expect(app.state.pomo).toBeTruthy();
+  const backup = JSON.parse(JSON.stringify(app.state));
+  app.resetProgress();
+  expect(app.state).toEqual(expected);
+  db.close();
+  const reopened = create(file).app;
+  expect(reopened.state).toEqual(expected);
+  expect(stats(reopened.state, {}, t + 4000)).toMatchObject({
+    done: 2,
+    daily: 0,
+    streak: 0,
+    weekMs: 0,
+    due: 0,
+  });
+  reopened.restore(backup);
+  expect(reopened.state).toEqual(backup);
+});
 test("versioned schema and exact catalog sizes", () => {
   const { db, app } = create();
   expect(db.db.prepare("PRAGMA user_version").get()?.user_version).toBe(2);

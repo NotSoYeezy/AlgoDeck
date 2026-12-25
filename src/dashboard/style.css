@@ -342,6 +342,23 @@ button:hover {
   background: none;
   font-size: 13px;
 }
+.reset-progress {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 20px;
+}
+.reset-progress p {
+  margin: 4px 0 0;
+}
+.reset-progress button {
+  white-space: nowrap;
+  border-color: currentColor;
+}
+.reset-progress button:disabled {
+  color: var(--muted);
+  border-color: var(--line);
+  cursor: default;
+}
 output {
   position: fixed;
   bottom: 24px;

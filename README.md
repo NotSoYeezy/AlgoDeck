@@ -80,6 +80,8 @@ Open **Dashboard → Library** and choose the option that matches what you have.
 
 Imported checkmarks count toward all-time progress and solved filters. They have no dates or ratings, so your streak and review schedule stay unchanged. [Import instructions and examples](docs/guide.md#import-progress).
 
+To start practicing again with your imports intact, download a backup and choose **Library → Backups → Reset progress**. [See what gets cleared](docs/guide.md#backups-and-reset).
+
 ## Follow your progress
 
 Press **Open Dashboard** or any statistics key. The server starts on demand and listens only on this computer. There's no extra startup task to configure. After restarting Stream Deck, press the key again for a fresh address.

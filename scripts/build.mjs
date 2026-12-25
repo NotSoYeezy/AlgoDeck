@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { mkdirSync, writeFileSync, copyFileSync } from "node:fs";
 import { pluginId, catalog, kinds } from "../src/actions/catalog.ts";
 import { svg } from "../src/rendering/keys.ts";
+import pkg from "../package.json" with { type: "json" };
 const out = pluginId + ".sdPlugin/";
 for (const dir of ["bin", "imgs", "ui", "dashboard"])
   mkdirSync(out + dir, { recursive: true });
@@ -29,7 +30,7 @@ const manifest = {
   Name: "AlgoDeck",
   UUID: pluginId,
   Author: "AlgoDeck contributors",
-  Version: "0.4.0.0",
+  Version: pkg.version + ".0",
   Description:
     "Practice algorithms locally with timed sessions, scheduled reviews and progress tracking.",
   Category: "AlgoDeck",

@@ -23,6 +23,7 @@ CREATE TABLE practice_sessions(slot INTEGER PRIMARY KEY CHECK(slot=1), body TEXT
 CREATE TABLE settings(slot INTEGER PRIMARY KEY CHECK(slot=1), body TEXT NOT NULL);`,
   `CREATE TABLE mock_sessions(uid TEXT PRIMARY KEY, body TEXT NOT NULL);`,
 ];
+export type SaveMode = "update" | "replace" | "reset-progress";
 export class Store {
   readonly db: DatabaseSync;
   state: State;
@@ -67,7 +68,7 @@ export class Store {
         attempts: [],
         mocks: [],
       };
-      this.save(this.state, true);
+      this.save(this.state, "replace");
     } else
       this.state = {
         importedSolved: [],
@@ -90,14 +91,17 @@ export class Store {
     }
   }
   // Service methods replace changed records. Publish the new snapshot only after commit.
-  save(next: State, replace = false) {
+  save(next: State, mode: SaveMode = "update") {
     const prev = this.state;
+    const replace = mode !== "update";
     const { problems, reviews, attempts, mocks, active, ...settings } = next;
     this.atomic(() => {
-      if (replace)
+      if (replace) {
         this.db.exec(
-          "DELETE FROM attempts;DELETE FROM review_schedules;DELETE FROM problems;DELETE FROM mock_sessions;",
+          "DELETE FROM attempts;DELETE FROM review_schedules;DELETE FROM mock_sessions;",
         );
+        if (mode === "replace") this.db.exec("DELETE FROM problems");
+      }
       const write = (table: string, key: string) => {
         const stmt = this.db.prepare(
           "INSERT INTO " +
@@ -109,7 +113,7 @@ export class Store {
         return (id: string | number, value: unknown) =>
           stmt.run(id, JSON.stringify(value));
       };
-      if (replace || problems !== prev.problems) {
+      if (mode === "replace" || problems !== prev.problems) {
         const put = write("problems", "id");
         problems.forEach((p) => put(p.id, p));
       }

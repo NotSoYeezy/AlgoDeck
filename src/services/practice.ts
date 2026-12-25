@@ -18,7 +18,7 @@ import { choose, mockSet, solved } from "../domain/select.ts";
 import { advance, toggle } from "../domain/pomodoro.ts";
 import { IntervalScheduler, type ReviewScheduler } from "../domain/schedule.ts";
 import { isSelector, type Kind } from "../actions/catalog.ts";
-import type { Store } from "../database/store.ts";
+import type { SaveMode, Store } from "../database/store.ts";
 import type { ProblemTab } from "../domain/browser.ts";
 import { aliases } from "../domain/import-solved.ts";
 
@@ -66,8 +66,8 @@ export class Practice {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
   }
-  private update(change: Partial<State>, replace = false) {
-    this.store.save({ ...this.state, ...change }, replace);
+  private update(change: Partial<State>, mode?: SaveMode) {
+    this.store.save({ ...this.state, ...change }, mode);
     for (const fn of this.listeners) fn();
   }
   changeSolved(raw: unknown, remove = false) {
@@ -116,7 +116,20 @@ export class Practice {
     this.update({ preferences: preferences.parse(raw) });
   }
   restore(raw: unknown) {
-    this.update(checkBackup(raw), true);
+    this.update(checkBackup(raw), "replace");
+  }
+  resetProgress() {
+    this.update(
+      {
+        attempts: [],
+        reviews: [],
+        mocks: [],
+        selected: null,
+        active: null,
+        pomo: null,
+      },
+      "reset-progress",
+    );
   }
   trackTab(tab: ProblemTab, now = Date.now()) {
     if (this.state.active) throw Error("Finish first");

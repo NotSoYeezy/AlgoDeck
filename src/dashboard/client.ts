@@ -132,6 +132,15 @@ function renderProblems() {
 }
 function render() {
   const { state: s, summary: v } = data;
+  resetProgress.disabled = !(
+    s.attempts.length ||
+    s.reviews.length ||
+    s.mocks.length ||
+    s.active ||
+    s.selected ||
+    s.pomo
+  );
+  if (!s.attempts.length) el("hover").textContent = "Rated attempts per day";
   if (data.browser) showBrowser(data.browser);
   el("import-count").textContent =
     s.importedSolved.length +
@@ -443,6 +452,28 @@ el("filter").oninput = renderProblems;
 el("backup").onclick = async () => {
   const res = await fetch("/data");
   if (res.ok) download((await res.json()).state, "backup");
+};
+const resetProgress = el("reset-progress") as HTMLButtonElement;
+resetProgress.onclick = async () => {
+  const s = data.state;
+  if (
+    !confirm(
+      "Reset all practice progress?\n\n" +
+        "This deletes " +
+        plural(s.attempts.length, "attempt") +
+        ", " +
+        plural(s.reviews.length, "review schedule") +
+        " and " +
+        plural(s.mocks.length, "mock interview") +
+        ". All active timers will stop.\n\n" +
+        "Your imported solves, library and settings will stay. You can only undo this by restoring a backup.",
+    )
+  )
+    return;
+  if (await post("reset-progress", "reset-progress")) {
+    preview.replaceChildren();
+    message("Progress reset. Imports kept.");
+  }
 };
 for (const route of ["import", "restore"])
   el(route).onclick = () => {

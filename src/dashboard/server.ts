@@ -85,6 +85,8 @@ export async function dashboard(
       else if (route === "/solved") app.changeSolved(value);
       else if (route === "/unmark") app.changeSolved(value, true);
       else if (route === "/restore") app.restore(value);
+      else if (route === "/reset-progress" && value === "reset-progress")
+        app.resetProgress();
       else if (route === "/preferences") app.configure(value);
       else if (route === "/remove" && typeof value === "string")
         app.removeCollection(value);
