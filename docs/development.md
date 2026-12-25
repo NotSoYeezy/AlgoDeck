@@ -25,6 +25,24 @@ The installer, extension build, and dependency directory are generated locally a
 
 Edit the source in [src](../src), [property-inspector](../property-inspector), and [extension](../extension). The [build script](../scripts/build.mjs) generates the manifest from the [action catalog](../src/actions/catalog.ts). Reload an unpacked browser extension after rebuilding.
 
+## GitHub packages
+
+Pushes, pull requests and **Actions → Check AlgoDeck → Run workflow** build the installer and companion on Windows and macOS. Download artifacts from the completed run and extract them before installation.
+
+Pushing a tag matching `v` plus the version in `package.json` (for example, `v0.5.0`) also creates a **draft** GitHub Release after both builds pass. The draft includes the cross-platform `com.algodeck.practice.streamDeckPlugin` installer and `AlgoDeck-Companion.zip` with its manifest at the ZIP root. Review the draft and publish it when ready.
+
+## Refresh the problem catalog
+
+Normal builds use the committed [catalog](../datasets/catalog.json) offline. To reproduce the August 15, 2025 snapshot from [neenza/leetcode-problems](https://github.com/neenza/leetcode-problems/tree/16c26d1bcfdc17a0290f7083e86c4e9387b2e248/problems), run these commands from the project root.
+
+```sh
+git clone https://github.com/neenza/leetcode-problems.git .preview/neenza-source
+git -C .preview/neenza-source checkout 16c26d1bcfdc17a0290f7083e86c4e9387b2e248
+npm run catalog -- .preview/neenza-source/problems
+```
+
+The generator uses the displayed LeetCode ID (`frontend_id`), title, slug, difficulty and topic names. It keeps [curated metadata](../datasets/neetcode150.json) for overlapping IDs and normalizes common topic names to match existing filters. Of 2,913 source entries, 143 overlap and 2,770 join the `extended` collection. The other seven curated entries are premium. The source does not label premium problems. Review the snapshot, source terms, counts and tests before switching revisions. Keep the upstream checkout outside the plugin and out of Git.
+
 ## Test coverage
 
 - `npm test` rebuilds and runs Vitest. The SDK test starts the bundled plugin in a temporary home directory and simulates the WebSocket host. Set `STREAMDECK_NODE` to an embedded Node executable to check a particular runtime.

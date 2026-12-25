@@ -94,14 +94,53 @@ function calendar() {
   }
   el("year").textContent = plural(sum, "attempt") + " · past year";
 }
+let problemPage = 0;
+const pageSize = 100;
 function renderProblems() {
+  const pages = el("problem-pages");
+  pages.replaceChildren();
   if (data.state.active?.mock) {
     el("problems").replaceChildren(
       node("p", "Problem list hidden during mock interviews."),
     );
     return;
   }
-  const q = (el("filter") as HTMLInputElement).value.toLowerCase();
+  const q = (el("filter") as HTMLInputElement).value.trim().toLowerCase();
+  const matches = q
+    ? data.state.problems.filter((p) =>
+        JSON.stringify(p).toLowerCase().includes(q),
+      )
+    : data.state.problems;
+  problemPage = Math.min(
+    problemPage,
+    Math.max(0, Math.ceil(matches.length / pageSize) - 1),
+  );
+  const start = problemPage * pageSize;
+  if (matches.length > pageSize) {
+    const previous = document.createElement("button");
+    const next = document.createElement("button");
+    previous.className = next.className = "secondary";
+    previous.textContent = "Previous";
+    next.textContent = "Next";
+    previous.disabled = start === 0;
+    next.disabled = start + pageSize >= matches.length;
+    previous.onclick = () => {
+      problemPage--;
+      renderProblems();
+    };
+    next.onclick = () => {
+      problemPage++;
+      renderProblems();
+    };
+    pages.append(
+      previous,
+      node(
+        "small",
+        `${start + 1}–${Math.min(start + pageSize, matches.length)} of ${matches.length}`,
+      ),
+      next,
+    );
+  }
   const done = solved(data.state),
     imported = new Set(data.state.importedSolved);
   function status(p: Problem) {
@@ -118,8 +157,8 @@ function renderProblems() {
   table(
     "problems",
     ["Problem", "Status", "Level", "Topics", "Collections", "Companies"],
-    data.state.problems
-      .filter((p) => JSON.stringify(p).toLowerCase().includes(q))
+    matches
+      .slice(start, start + pageSize)
       .map((p) => [
         link(p),
         status(p),
@@ -448,7 +487,10 @@ el("preferences").onsubmit = (e) => {
   const values = Object.fromEntries(new FormData(e.target as HTMLFormElement));
   void post("preferences", { ...values, goal: Number(values.goal) });
 };
-el("filter").oninput = renderProblems;
+el("filter").oninput = () => {
+  problemPage = 0;
+  renderProblems();
+};
 el("backup").onclick = async () => {
   const res = await fetch("/data");
   if (res.ok) download((await res.json()).state, "backup");

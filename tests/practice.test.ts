@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import seed from "../datasets/catalog.json" with { type: "json" };
+import curated from "../datasets/neetcode150.json" with { type: "json" };
 import sample from "../datasets/sample.json" with { type: "json" };
 import { Store } from "../src/database/store.ts";
 import { Practice } from "../src/services/practice.ts";
@@ -43,7 +44,9 @@ test("imported solves affect only all-time progress and filters", () => {
   expect(pool(app.state, { status: "Solved" }, t).map((p) => p.id)).toEqual([
     1, 124,
   ]);
-  expect(pool(app.state, { status: "Unsolved" }, t)).toHaveLength(148);
+  expect(pool(app.state, { status: "Unsolved" }, t)).toHaveLength(
+    seed.length - 2,
+  );
   expect(stats(app.state, {}, t)).toMatchObject({
     done: 2,
     streak: 0,
@@ -131,13 +134,61 @@ test("progress reset keeps imports and preferences across a restart", () => {
 test("versioned schema and exact catalog sizes", () => {
   const { db, app } = create();
   expect(db.db.prepare("PRAGMA user_version").get()?.user_version).toBe(2);
-  expect(app.state.problems).toHaveLength(150);
+  expect(app.state.problems).toHaveLength(2920);
+  expect(pool(app.state, { collection: "neetcode150" }, t)).toEqual(curated);
+  expect(app.state.problems.find((p) => p.id === 427)?.slug).toBe(
+    "construct-quad-tree",
+  );
   expect(
     app.state.problems.filter((p) => p.collections.includes("blind75")),
   ).toHaveLength(75);
-  expect(new Set(app.state.problems.map((p) => p.slug)).size).toBe(150);
+  expect(new Set(app.state.problems.map((p) => p.slug)).size).toBe(seed.length);
   for (const k of kinds)
     expect(svg(k, face(k, app.state, {}, t))).toContain("<svg");
+});
+test("random keys and mocks can draw from outside the curated 150", () => {
+  const { app } = create();
+  const filter = { collection: "extended" };
+  const extra = pool(app.state, filter, t);
+  expect(extra).toHaveLength(2770);
+  expect(app.press("random", { ...filter, start: false }, t)).toContain(
+    extra[0]!.slug,
+  );
+  app.press("mock", { ...filter, distribution: "Easy,Hard" }, t);
+  expect(
+    app.state.mocks[0]!.ids.map(
+      (id) => extra.find((p) => p.id === id)?.difficulty,
+    ),
+  ).toEqual(["Easy", "Hard"]);
+});
+test("old databases and backups gain missing IDs once without changing local records", () => {
+  const dir = mkdtempSync(join(tmpdir(), "deck-upgrade-"));
+  temp.push(dir);
+  const file = join(dir, "test.sqlite");
+  const old = new Store(file, curated);
+  stores.push(old);
+  const practice = new Practice(old);
+  practice.import([
+    { ...sample[0], companies: ["Local"] },
+    { ...sample[0], id: 344, slug: "local-custom" },
+  ]);
+  practice.changeSolved([217]);
+  practice.trackTab({ site: "leetcode", slug: "two-sum" }, t);
+  practice.press("good", {}, t + 1000);
+  const backup = structuredClone(practice.state);
+  old.close();
+  const { db, app } = create(file);
+  const upgraded = app.state;
+  expect(upgraded.problems).toHaveLength(seed.length);
+  expect(upgraded.problems.find((p) => p.id === 344)?.slug).toBe(
+    "local-custom",
+  );
+  expect(upgraded.problems[0]).toEqual(backup.problems[0]);
+  expect(upgraded).toEqual({ ...backup, problems: upgraded.problems });
+  app.restore(backup);
+  expect(app.state).toEqual(upgraded);
+  db.close();
+  expect(create(file).app.state).toEqual(upgraded);
 });
 test("reopen a v1 database and exclude pauses across two restarts", () => {
   const dir = mkdtempSync(join(tmpdir(), "algodeck-"));

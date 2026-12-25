@@ -8,13 +8,13 @@ Practice coding interviews from your **Elgato Stream Deck Neo**. Press a key to 
 
 [Install](#install) · [First session](#your-first-session) · [Track a browser tab](#track-a-browser-tab) · [Import solves](#bring-your-progress) · [User guide](docs/guide.md) · [Troubleshooting](docs/guide.md#troubleshooting)
 
-AlgoDeck starts with **150 problems**, including the Blind 75. You can add your own collections, run timed mock interviews, and see your history in a local dashboard. Stream Deck runs the plugin and stores your progress on your computer. You can use the core features without a browser extension or an AlgoDeck account.
+AlgoDeck starts with **2,920 problems**, including NeetCode 150 and Blind 75. Leave **Collection** blank to practice across your library, or enter `extended` for the 2,770 additional problems. You can add your own collections, run timed mock interviews, and see your history in a local dashboard. Stream Deck stores your progress on your computer. You can use the core features without a browser extension or an AlgoDeck account.
 
 ## Install
 
 You need the **Stream Deck app 7.6 or later** on Windows 10+ or macOS 13+. The layout below fits the Neo's eight keys. You need internet access to open problems on LeetCode.
 
-**If you have the installer**, double-click `com.algodeck.practice.streamDeckPlugin` and confirm installation in Stream Deck. You can skip the build steps.
+**If you have the installer**, double-click `com.algodeck.practice.streamDeckPlugin` and confirm installation in Stream Deck. The same installer works on Windows and macOS. Check [GitHub Releases](https://github.com/NotSoYeezy/AlgoDeck/releases) for published installers and the optional `AlgoDeck-Companion.zip`. You can skip the build steps.
 
 **If you downloaded the source code**, install Node.js 24.11+ with npm. Open a terminal in the folder containing `package.json` and run the following commands.
 
@@ -65,7 +65,7 @@ Already looking at a problem? The optional **AlgoDeck Companion** extension lets
 
 <img src="docs/images/companion.png" width="318" alt="AlgoDeck Companion popup showing Connected and the Forget pairing button">
 
-Open a problem and press **Track Current Problem**. Switching tabs won't change an active session. If the problem is new to your library, AlgoDeck asks for its details once. For **344. Reverse String**, the ID is `344` and the slug is `reverse-string`. [More about new problems and pairing](docs/guide.md#browser-companion).
+Open a problem and press **Track Current Problem**. Switching tabs won't change an active session. If the problem is new to your library, AlgoDeck asks for its details once. [More about new problems and pairing](docs/guide.md#browser-companion).
 
 ## Bring your progress
 
@@ -98,4 +98,4 @@ Set your daily goal, time zone, and interview date under **Library → Practice 
 - [Back up, restore, or reset your data](docs/guide.md#backups-and-reset) and check [what stays local](docs/guide.md#privacy).
 - [Build and test the plugin](docs/development.md) or preview the dashboard without a device.
 
-AlgoDeck is an independent project. The [bundled catalog](datasets/catalog.json) contains problem metadata and links for [NeetCode 150](https://neetcode.io/practice/practice/neetcode150) and [Blind 75](https://neetcode.io/practice/practice/blind75). Problem statements and solutions remain on their respective sites.
+AlgoDeck is an independent project. The [bundled catalog](datasets/catalog.json) combines [NeetCode 150](https://neetcode.io/practice/practice/neetcode150) and [Blind 75](https://neetcode.io/practice/practice/blind75) with metadata from [neenza/leetcode-problems](https://github.com/neenza/leetcode-problems/tree/16c26d1bcfdc17a0290f7083e86c4e9387b2e248/problems) dated August 15, 2025. This offline snapshot has gaps and lacks premium flags for the additional problems. Problem statements and solutions remain on their respective sites.

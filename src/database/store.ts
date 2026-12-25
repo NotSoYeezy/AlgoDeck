@@ -2,7 +2,12 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { dataset, type State } from "../domain/model.ts";
+import {
+  dataset,
+  maxProblems,
+  type Problem,
+  type State,
+} from "../domain/model.ts";
 
 export function dataPath() {
   const parent =
@@ -26,8 +31,10 @@ CREATE TABLE settings(slot INTEGER PRIMARY KEY CHECK(slot=1), body TEXT NOT NULL
 export type SaveMode = "update" | "replace" | "reset-progress";
 export class Store {
   readonly db: DatabaseSync;
+  private readonly catalog: Problem[];
   state: State;
   constructor(path: string, seed: unknown) {
+    this.catalog = dataset.parse(seed);
     this.db = new DatabaseSync(path);
     this.db.exec(
       "PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000; PRAGMA journal_mode=WAL",
@@ -63,13 +70,13 @@ export class Store {
         topic: "",
         active: null,
         pomo: null,
-        problems: dataset.parse(seed),
+        problems: this.catalog,
         reviews: [],
         attempts: [],
         mocks: [],
       };
       this.save(this.state, "replace");
-    } else
+    } else {
       this.state = {
         importedSolved: [],
         ...settings,
@@ -79,6 +86,21 @@ export class Store {
         active: rows("practice_sessions")[0] ?? null,
         mocks: rows("mock_sessions"),
       };
+      const problems = this.withCatalog(this.state.problems);
+      if (problems !== this.state.problems)
+        this.save({ ...this.state, problems });
+    }
+  }
+  // Upgrades and old backups gain new IDs. Local edits and removed tags win.
+  private withCatalog(local: Problem[]) {
+    const ids = new Set(local.map((p) => p.id));
+    const slugs = new Set(local.flatMap((p) => [p.slug, p.neetcodeSlug]));
+    const additions = this.catalog
+      .filter((p) => !ids.has(p.id) && !slugs.has(p.slug))
+      .slice(0, Math.max(0, maxProblems - local.length));
+    return additions.length
+      ? [...local, ...additions].sort((a, b) => a.id - b.id)
+      : local;
   }
   private atomic(run: () => void) {
     this.db.exec("BEGIN IMMEDIATE");
@@ -92,6 +114,8 @@ export class Store {
   }
   // Service methods replace changed records. Publish the new snapshot only after commit.
   save(next: State, mode: SaveMode = "update") {
+    if (mode === "replace" && next.problems !== this.catalog)
+      next = { ...next, problems: this.withCatalog(next.problems) };
     const prev = this.state;
     const replace = mode !== "update";
     const { problems, reviews, attempts, mocks, active, ...settings } = next;

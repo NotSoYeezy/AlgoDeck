@@ -18,12 +18,15 @@ const bundled = [
 ];
 writeFileSync(
   out + "THIRD-PARTY-NOTICES.txt",
-  bundled
-    .map(
-      (name) =>
-        name + "\n" + readFileSync("node_modules/" + name + "/LICENSE", "utf8"),
-    )
-    .join("\n\n"),
+  "Extended catalog metadata: https://github.com/neenza/leetcode-problems/tree/16c26d1bcfdc17a0290f7083e86c4e9387b2e248/problems\n\n" +
+    bundled
+      .map(
+        (name) =>
+          name +
+          "\n" +
+          readFileSync("node_modules/" + name + "/LICENSE", "utf8"),
+      )
+      .join("\n\n"),
 );
 const manifest = {
   $schema: "https://schemas.elgato.com/streamdeck/plugins/manifest.json",

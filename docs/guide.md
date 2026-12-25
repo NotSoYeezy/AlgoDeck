@@ -25,7 +25,9 @@ Drag **Random Problem** onto a key. Give it the label **Warm-up** and copy these
 This key draws from `blind75`. It accepts either difficulty and either topic, excludes problems attempted in the last seven days, and skips premium problems. Turning off **Follow topic** keeps this key independent of the shared topic.
 
 - Enter comma-separated values within Difficulty, Topics, or Companies. Matching ignores case. Different fields must all match.
-- Use `neetcode150` for the full starter collection. Blind 75 is a subset, so the bundled library has 150 distinct problems.
+- Use `neetcode150` for the original 150 problems, `blind75` for its 75-problem subset, or `extended` for the 2,770 additional problems. These filters also work with Mock Interview. With no collection filter, all 2,920 bundled problems and any custom entries are eligible.
+- **Hide premium** excludes known premium problems. The extended snapshot has no access flags, so those entries are treated as free. A problem may still require a subscription.
+- On upgrade or backup restore, AlgoDeck adds missing bundled problems up to the 20,000-problem limit. Existing IDs and slugs take precedence, preserving local tags, collection edits, ratings and schedules.
 - Clear **Start timer** to browse first. Press **Start Session** when ready. That key uses the last problem selected in AlgoDeck. Use **Track Current Problem** for a tab you opened yourself.
 
 ### Suggested Neo pages
@@ -95,7 +97,7 @@ Follow the [pairing steps](../README.md#track-a-browser-tab) in Chrome or Edge 1
 
 ### Add a problem outside the catalog
 
-When **Track Current Problem** encounters an unfamiliar link, the dashboard opens a form. For a page titled **344. Reverse String** with the address `https://leetcode.com/problems/reverse-string/`, fill in the following fields.
+When **Track Current Problem** encounters an unfamiliar link, the dashboard opens a form. The table illustrates the fields using **344. Reverse String**, which is already in the current catalog.
 
 | Field         | Example                | Where to find it                                        |
 | ------------- | ---------------------- | ------------------------------------------------------- |
@@ -126,7 +128,7 @@ The bookmark temporarily expands groups, checks the row counts against the displ
 
 Under **Import solved problems**, paste only completed problems. Use one title, slug, or problem URL per line, comma-separated LeetCode IDs, or a JSON array such as `[1, "contains-duplicate", "Valid Anagram"]`. **Choose file** accepts text, CSV, or JSON in these formats.
 
-Choose **Preview matches**. Copying an entire page can lose its checkbox states, so check the titles before confirming. Repeated entries and existing solves are ignored. In the example, `344` is missing from this library. Import its metadata first, then retry.
+Choose **Preview matches**. Copying an entire page can lose its checkbox states, so check the titles before confirming. Repeated entries and existing solves are ignored. If a problem is missing from your library, import its metadata first, then retry.
 
 ![Import preview with one new solve, one existing solve, one duplicate and one unmatched entry](images/import.png)
 

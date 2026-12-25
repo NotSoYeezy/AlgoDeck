@@ -97,7 +97,7 @@ function connect(
     }
     text(
       "p",
-      "Separate multiple values with commas. Collection IDs include neetcode150 and blind75.",
+      "Separate multiple values with commas. Leave Collection blank for all problems or use neetcode150, blind75 or extended.",
     );
   }
   if (k === "topic" || k === "topicprogress")

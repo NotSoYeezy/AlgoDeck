@@ -168,21 +168,26 @@ try {
   await wait(() => icon.includes("Track tab"), "rated");
   await site.goto("https://leetcode.com/problems/reverse-string/");
   send("keyDown");
+  await wait(() => icon.includes("LC 344<"), "extended catalog");
+  send("keyDown", "good");
+  await wait(() => icon.includes("Track tab"), "rated");
+  await site.goto("https://leetcode.com/problems/example-new-problem/");
+  send("keyDown");
   await wait(() => urls.length === 2, "metadata form");
   const form = await browser.newPage();
   await form.goto(urls[1]!);
-  await form.getByLabel("LeetCode ID").fill("344");
+  await form.getByLabel("LeetCode ID").fill("9999");
   await form.locator("#track-form select").selectOption("Easy");
   await form.getByText("Save & start").click();
-  await wait(() => icon.includes("LC 344<"), "new problem");
+  await wait(() => icon.includes("LC 9999<"), "new problem");
   const data = await (
     await form.request.get(new URL("/data", urls[0]).href)
   ).json();
   assert.deepEqual(
     data.state.attempts.map((a: { problem: number }) => a.problem),
-    [1, 217],
+    [1, 217, 344],
   );
-  assert.equal(data.state.active.problem, 344);
+  assert.equal(data.state.active.problem, 9999);
   assert.equal(JSON.stringify(data).includes(code), false);
   form.on("dialog", (dialog) => dialog.accept());
   await form.getByText("Disconnect browser").click();

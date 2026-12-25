@@ -31,10 +31,19 @@ try {
   await page.getByText("Local session").waitFor();
   await page.screenshot({ path: ".preview/overview.png" });
   await page.getByRole("link", { name: "Library" }).click();
+  await page.getByText("1–100 of 2920").waitFor();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByText("101–200 of 2920").waitFor();
+  const search = page.getByLabel("Search problems");
+  await search.fill("reverse-string");
+  await page.getByText("#344 · Reverse String", { exact: true }).waitFor();
+  await search.clear();
+  await page.getByText("1–100 of 2920").waitFor();
   await page.screenshot({ path: ".preview/neetcode.png" });
   // Test cross-origin pairing without a live account or external requests.
   const practiceURL = "https://neetcode.io/practice/practice/neetcode150";
-  const rows = seed
+  const neetcode = seed.filter((p) => p.collections.includes("neetcode150"));
+  const rows = neetcode
     .map(
       (p, i) => `<tr>
     <td class="status-col"><button class="neeter-status-toggle" aria-pressed="${i === 0 || i === 2}"></button></td>
@@ -73,7 +82,10 @@ try {
   assert.deepEqual(app.state.importedSolved, []);
   await page.getByText("Mark 2 as solved").click();
   await page.getByText("2 imported · 2 solved overall").waitFor();
-  assert.deepEqual(app.state.importedSolved, [seed[0]!.id, seed[2]!.id]);
+  assert.deepEqual(app.state.importedSolved, [
+    neetcode[0]!.id,
+    neetcode[2]!.id,
+  ]);
   await listTab.close();
   app.changeSolved(app.state.importedSolved, true);
   await page.getByText("0 imported · 0 solved overall").waitFor();
@@ -91,7 +103,9 @@ try {
   await page.getByText("Mark 1 as solved").click();
   await page.getByText("1 imported · 1 solved overall").waitFor();
   assert.deepEqual(app.state.importedSolved, [217]);
+  await search.fill("contains-duplicate");
   await page.getByText("Undo import").click();
+  await search.clear();
   await page.getByText("0 imported · 0 solved overall").waitFor();
   assert.equal(app.state.attempts.length, 0);
   await page.getByLabel("Daily goal").fill("8");

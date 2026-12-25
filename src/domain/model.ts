@@ -25,10 +25,11 @@ export const problem = z.object({
     .max(200)
     .optional(),
 });
+export const maxProblems = 20000;
 export const dataset = z
   .array(problem)
   .min(1)
-  .max(20000)
+  .max(maxProblems)
   .refine(
     (rows) => new Set(rows.map((p) => p.id)).size === rows.length,
     "Duplicate IDs",
@@ -95,7 +96,7 @@ const pomo = z.object({
 });
 export const solvedIds = z
   .array(id)
-  .max(20000)
+  .max(maxProblems)
   .refine((ids) => new Set(ids).size === ids.length, "Duplicate solved IDs");
 export const stateSchema = z.object({
   version: z.literal(1),
