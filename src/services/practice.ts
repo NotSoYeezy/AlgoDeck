@@ -5,6 +5,7 @@ import {
   dataset,
   elapsed,
   preferences,
+  problem,
   ratings,
   solvedIds,
   type Attempt,
@@ -18,6 +19,8 @@ import { advance, toggle } from "../domain/pomodoro.ts";
 import { IntervalScheduler, type ReviewScheduler } from "../domain/schedule.ts";
 import { isSelector, type Kind } from "../actions/catalog.ts";
 import type { Store } from "../database/store.ts";
+import type { ProblemTab } from "../domain/browser.ts";
+import { aliases } from "../domain/import-solved.ts";
 
 function start(problem: number, now: number, mock?: string): Session {
   return {
@@ -89,6 +92,7 @@ export class Practice {
       if (old && old.slug !== row.slug)
         throw Error("Slug conflict for ID " + row.id);
       map.set(row.id, {
+        neetcodeSlug: old?.neetcodeSlug,
         ...row,
         collections: [
           ...new Set([...(old?.collections ?? []), ...row.collections]),
@@ -113,6 +117,42 @@ export class Practice {
   }
   restore(raw: unknown) {
     this.update(checkBackup(raw), true);
+  }
+  trackTab(tab: ProblemTab, now = Date.now()) {
+    if (this.state.active) throw Error("Finish first");
+    const slug =
+      tab.site === "neetcode" && Object.hasOwn(aliases, tab.slug)
+        ? aliases[tab.slug]
+        : tab.slug;
+    const options = this.state.problems.filter(
+      (p) =>
+        p.slug === slug ||
+        (tab.site === "neetcode" && p.neetcodeSlug === tab.slug),
+    );
+    if (options.length > 1) throw Error("Ambiguous ID");
+    const p = options[0];
+    if (!p) return false;
+    this.update({ selected: p.id, active: start(p.id, now) });
+    return true;
+  }
+  addAndTrack(raw: unknown, now = Date.now()) {
+    if (this.state.active) throw Error("Finish the current session first");
+    const p = problem.parse(raw);
+    if (
+      this.state.problems.some(
+        (old) =>
+          old.id === p.id ||
+          old.slug === p.slug ||
+          (p.neetcodeSlug &&
+            (old.neetcodeSlug === p.neetcodeSlug ||
+              old.slug === p.neetcodeSlug)),
+      )
+    )
+      throw Error("Problem already in library. Check the ID and slug.");
+    const problems = dataset.parse(
+      [...this.state.problems, p].sort((a, b) => a.id - b.id),
+    );
+    this.update({ problems, selected: p.id, active: start(p.id, now) });
   }
   url(id: number, solution = false) {
     const p = this.state.problems.find((p) => p.id === id);

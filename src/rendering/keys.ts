@@ -95,6 +95,14 @@ export function face(k: Kind, s: State, f: Settings, now: number): Face {
     }
   }
   switch (k) {
+    case "track":
+      return a
+        ? {
+            title: "LC " + a.problem,
+            value: timer,
+            note: m ? "Mock" : a.since === null ? "Paused" : "Tracking",
+          }
+        : { title, value: "TAB" };
     case "topic":
       return {
         title: m ? "Mock" : f.topic || "All topics",
@@ -218,6 +226,7 @@ export function svg(k: Kind, v: Face, f: Settings = {}) {
       "solution",
       "skip",
       "reset",
+      "track",
       "start",
     ].includes(k) && v.value === catalog[k][2];
   const body = picture

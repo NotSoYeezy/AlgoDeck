@@ -9,6 +9,7 @@ const paths: Partial<Record<Kind, string>> = {
   company: "M2 21h20M4 21V4h10v17m0-12h6v12M8 8h2m-2 4h2m-2 4h2",
   topic: "M3 12V4h8l10 10-7 7L3 12ZM8 8h.1",
   start: "M6 3l14 9-14 9Z",
+  track: "M11 19H3V4h18v8M3 9h18M6 6.5h.2M9 6.5h.2M14 13l8 3-4 2-1 4Z",
   pause: "M8 5v14m8-14v14",
   timer: "M9 2h6m-3 0v3m6 2 2-2m0 8a8 8 0 1 1-16 0 8 8 0 1 1 16 0zm-8-4v4l3 2",
   finish: "M4 12l5 5L20 6",

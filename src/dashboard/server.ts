@@ -5,10 +5,12 @@ import { join } from "node:path";
 import { once } from "node:events";
 import { ZodError } from "zod";
 import type { Practice } from "../services/practice.ts";
+import type { BrowserBridge } from "../integrations/browser-bridge.ts";
 import { dashboardData } from "../services/statistics.ts";
 export async function dashboard(
   app: Practice,
   root = join(process.cwd(), "dashboard"),
+  bridge?: BrowserBridge,
 ) {
   const nonce = randomUUID();
   const files = new Map([
@@ -46,7 +48,12 @@ export async function dashboard(
           return;
         }
         if (route === "/data")
-          return json(200, { nonce, ...dashboardData(app.state, Date.now()) });
+          return json(200, {
+            nonce,
+            browser: bridge?.status,
+            ...dashboardData(app.state, Date.now()),
+          });
+        if (route === "/browser" && bridge) return json(200, bridge.status);
         if (route === "/events") {
           res.writeHead(200, { "Content-Type": "text/event-stream" });
           res.write(": connected\n\n");
@@ -71,7 +78,10 @@ export async function dashboard(
         chunks.push(chunk);
       }
       const value: unknown = JSON.parse(Buffer.concat(chunks).toString());
-      if (route === "/import") app.import(value);
+      if (route === "/pair" && bridge) return json(200, await bridge.pair());
+      if (route === "/unpair" && bridge) bridge.unpair();
+      else if (route === "/track") app.addAndTrack(value);
+      else if (route === "/import") app.import(value);
       else if (route === "/solved") app.changeSolved(value);
       else if (route === "/unmark") app.changeSolved(value, true);
       else if (route === "/restore") app.restore(value);

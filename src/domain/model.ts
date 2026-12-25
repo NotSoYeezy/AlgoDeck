@@ -19,6 +19,11 @@ export const problem = z.object({
   collections: tags,
   companies: tags.default([]),
   premium: z.boolean(),
+  neetcodeSlug: z
+    .string()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    .max(200)
+    .optional(),
 });
 export const dataset = z
   .array(problem)

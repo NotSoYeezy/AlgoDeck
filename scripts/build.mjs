@@ -29,7 +29,7 @@ const manifest = {
   Name: "AlgoDeck",
   UUID: pluginId,
   Author: "AlgoDeck contributors",
-  Version: "0.3.0.0",
+  Version: "0.4.0.0",
   Description:
     "Practice algorithms locally with timed sessions, scheduled reviews and progress tracking.",
   Category: "AlgoDeck",
@@ -112,4 +112,22 @@ await build({
   target: "chrome140",
   bundle: true,
   outdir: out,
+});
+const extensionPath = "dist/algodeck-browser/";
+mkdirSync(extensionPath, { recursive: true });
+for (const name of ["manifest.json", "popup.html", "popup.css"])
+  copyFileSync("extension/" + name, extensionPath + name);
+writeFileSync(
+  extensionPath + "icon.png",
+  new Resvg(readFileSync("assets/logo.svg"), {
+    fitTo: { mode: "width", value: 128 },
+  })
+    .render()
+    .asPng(),
+);
+await build({
+  entryPoints: ["extension/worker.ts", "extension/popup.ts"],
+  bundle: true,
+  target: "chrome120",
+  outdir: extensionPath,
 });

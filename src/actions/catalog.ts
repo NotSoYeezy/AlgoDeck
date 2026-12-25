@@ -35,6 +35,7 @@ export const catalog = {
   company: ["Company Problem", "Company", "CO"],
   topic: ["Topic Selector", "Topic", "#"],
   start: ["Start Session", "Start", "GO"],
+  track: ["Track Current Problem", "Track tab", "TAB"],
   pause: ["Pause / Resume", "Pause", "II"],
   timer: ["Session Timer", "Session", "00:00"],
   finish: ["Finish Session", "Finish", "OK"],

@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "AlgoDeck Companion",
+  "description": "Send the current LeetCode or NeetCode problem to your paired Stream Deck when you press Track Current Problem.",
+  "version": "0.4.0",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": [
+    "https://leetcode.com/*",
+    "https://www.leetcode.com/*",
+    "https://neetcode.io/*",
+    "https://www.neetcode.io/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AlgoDeck Companion"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src ws://127.0.0.1:*"
+  }
+}

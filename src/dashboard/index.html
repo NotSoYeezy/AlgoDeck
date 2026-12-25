@@ -95,6 +95,73 @@
       </section>
       <section id="library" hidden>
         <div class="heading"><h1>Library & settings</h1></div>
+        <article id="track-panel" hidden>
+          <div class="row">
+            <h2>Add a problem and start practice</h2>
+            <a href="#library">Cancel</a>
+          </div>
+          <p id="track-help"></p>
+          <form id="track-form">
+            <label
+              >LeetCode ID<input name="id" type="number" min="1" required
+            /></label>
+            <label
+              >LeetCode slug<input
+                name="slug"
+                required
+                maxlength="200"
+                placeholder="two-sum"
+            /></label>
+            <label
+              >Problem title<input name="title" maxlength="180" required
+            /></label>
+            <label
+              >Difficulty<select name="difficulty" required>
+                <option value="">Select…</option>
+                <option>Easy</option>
+                <option>Medium</option>
+                <option>Hard</option>
+              </select></label
+            >
+            <label
+              >Topics (optional)<input name="topics" placeholder="Trees, DFS"
+            /></label>
+            <label class="premium"
+              ><input type="checkbox" name="premium" /> Premium</label
+            >
+            <button>Save &amp; start</button>
+          </form>
+        </article>
+        <article id="browser-panel" hidden>
+          <div class="row">
+            <h2>Browser companion</h2>
+            <small id="browser-status"></small>
+          </div>
+          <p>
+            Load the AlgoDeck Companion extension in Chrome or Edge. Paste the
+            private code below into the extension once. Then press Track Current
+            Problem on your Stream Deck with a problem open.
+          </p>
+          <div class="nc-controls">
+            <button id="pair-browser">Generate code</button>
+            <button class="secondary" id="unpair-browser">
+              Disconnect browser
+            </button>
+          </div>
+          <div id="pairing" hidden>
+            <p>
+              Keep this code private. A new code replaces the previous pairing.
+            </p>
+            <div class="nc-controls">
+              <input
+                type="password"
+                id="pair-code"
+                aria-label="Browser pairing code"
+                readonly
+              /><button id="copy-code" class="secondary">Copy code</button>
+            </div>
+          </div>
+        </article>
         <article id="solved-import">
           <div class="row">
             <h2>Import from NeetCode</h2>

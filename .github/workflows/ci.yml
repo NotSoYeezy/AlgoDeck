@@ -24,3 +24,8 @@ jobs:
           name: AlgoDeck-${{ matrix.os }}
           path: com.algodeck.practice.streamDeckPlugin
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AlgoDeck-Companion-${{ matrix.os }}
+          path: dist/algodeck-browser
+          if-no-files-found: error

@@ -12,6 +12,22 @@ Local algorithm practice for Elgato Stream Deck Neo. Pick a problem, track focus
 
 No profile or key assignment is changed automatically. Use the Neo touch points to navigate pages. [Elgato restricts automatic switching](https://docs.elgato.com/streamdeck/sdk/guides/profiles/) to bundled profiles.
 
+## Track a problem already open in Chrome or Edge
+
+The optional **AlgoDeck Companion** extension works with the **Track Current Problem** key in v0.4.0. Use a recent Chromium browser (120+). Keep Stream Deck running. No separate startup task is needed.
+
+1. Install the updated Stream Deck plugin. Drag **Track Current Problem** onto a key.
+2. Keep the unpacked browser extension folder in a permanent location. If using the repository, run `npm run build` and use **`dist/algodeck-browser`**. For a downloaded extension ZIP, extract it first.
+3. Visit `chrome://extensions` in Chrome or `edge://extensions` in Edge. Enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`, `popup.html` and `worker.js`. Pin AlgoDeck Companion.
+4. Press the new key to open pairing, or open **Dashboard → Library → Browser companion**. Select **Generate code**, then **Copy code**. Open the extension, paste the private code and select **Pair browser**. Once it says **Connected**, close the dashboard.
+5. Open a LeetCode or NeetCode problem in the paired browser. Press **Track Current Problem**. The key shows the LeetCode ID and elapsed time. Use the existing pause, hint, solution, rating and skip keys as usual. After starting a session, changing tabs leaves it running on the original problem.
+
+The key uses the active tab of the paired browser's last focused window. It recognizes HTTPS problem pages under `/problems/<slug>` on leetcode.com and neetcode.io, including www hosts. It does not inspect the page or detect submissions. For a new problem, the dashboard asks for LeetCode metadata. Verify the ID, title, slug and difficulty. For NeetCode, enter the corresponding LeetCode slug if it differs. **Save & start** adds the problem to the `browser` collection and remembers the mapping. A NeetCode-only task without a LeetCode equivalent cannot be tracked this way.
+
+**Privacy and connection.** The extension requests host access for the two problem sites, local storage for pairing and alarms for reconnection. It has no history or cookies permission. A paired loopback WebSocket uses a separate local port and an authenticated handshake. Only a key request asks for a problem. The reply contains the site and slug, without query strings, page contents or account credentials. Other sites and private tabs return no problem. The pairing secret is stored locally in the extension and in `practice.sqlite.browser` beside the database. Keep it private. Backups exclude the pairing.
+
+**Troubleshooting.** Allow access to both problem sites in extension settings. Use one paired browser profile at a time. After restarting Stream Deck, wait about 30 seconds or open the extension to reconnect. If the pairing port is unavailable, choose **Replace code** and pair again. **Disconnect browser** revokes the code, while **Forget pairing** clears it in the extension. The standalone preview dashboard has no browser pairing.
+
 ## Suggested pages
 
 Each line is one row of four keys. Use the same actions on more than one page with different settings.
@@ -109,6 +125,7 @@ npm run pack
 - `npm run dev` builds and links the directory into Stream Deck for development. Avoid linking alongside an installed release with the same UUID. Restart the plugin after rebuilding.
 - `npm test` rebuilds and runs Vitest. The integration test launches the compiled plugin with a temporary home and simulated WebSocket host. Set `STREAMDECK_NODE` to an embedded Node executable to test a specific runtime.
 - `npm run test:browser` runs an additional smoke test in installed Chrome. Screenshots go to `.preview`. `npm run dashboard` prints a preview URL using a separate in-memory database. Preview data vanishes when you stop it.
+- `npx playwright-core install chromium --no-shell` installs the Chromium runtime for `npm run test:extension`. The test uses an isolated profile, local page fixtures, a simulated Stream Deck host and the built plugin. Set `CHECK_IDLE=1` to include a 35-second idle interval. Reload the unpacked extension in the browser after rebuilding it.
 - `npm run format` runs Prettier. CI targets Windows and macOS.
 
 ## Before publishing

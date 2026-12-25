@@ -7,6 +7,7 @@ import streamDeck, {
 } from "@elgato/streamdeck";
 import { isStatistic, pluginId, type Kind } from "./catalog.ts";
 import type { Practice } from "../services/practice.ts";
+import type { BrowserBridge } from "../integrations/browser-bridge.ts";
 import type { Settings } from "../domain/model.ts";
 import { bar, face, svg } from "../rendering/keys.ts";
 import { dateKey } from "../services/statistics.ts";
@@ -28,11 +29,14 @@ export class Deck {
   private previousMinute = -1;
   private previousDay = "";
   private unsubscribe: () => void;
+  private bridge: BrowserBridge;
   constructor(
     app: Practice,
     openDashboard: () => Promise<string>,
     notify: (message: string) => void,
+    bridge: BrowserBridge,
   ) {
+    this.bridge = bridge;
     this.app = app;
     this.openDashboard = openDashboard;
     this.notify = notify;
@@ -44,6 +48,16 @@ export class Deck {
   }
   register(kind: Kind) {
     streamDeck.actions.registerAction(new Handler(kind, this));
+  }
+  async track() {
+    if (this.app.state.active) throw Error("Finish first");
+    if (this.bridge.status !== "Connected")
+      return (await this.openDashboard()) + "#pair";
+    const tab = await this.bridge.current();
+    if (!this.app.trackTab(tab))
+      return (
+        (await this.openDashboard()) + "#track/" + tab.site + "/" + tab.slug
+      );
   }
   show(v: Visible) {
     this.visible.set(v.action.id, v);
@@ -92,9 +106,13 @@ export class Deck {
             this.refresh();
           } else
             for (const v of this.visible.values()) {
-              const timer = ["timer", "pause", "mock", "pomodoro"].includes(
-                v.kind,
-              );
+              const timer = [
+                "timer",
+                "pause",
+                "mock",
+                "pomodoro",
+                "track",
+              ].includes(v.kind);
               const barTimer =
                 v.kind === "infobar" &&
                 ["Session", "Pomodoro", "Mock"].includes(
@@ -195,9 +213,11 @@ class Handler extends SingletonAction<Settings> {
     try {
       this.deck.configure(action.id, payload.settings);
       const url =
-        this.kind === "dashboard" || isStatistic(this.kind)
-          ? await this.deck.openDashboard()
-          : this.deck.app.press(this.kind, payload.settings);
+        this.kind === "track"
+          ? await this.deck.track()
+          : this.kind === "dashboard" || isStatistic(this.kind)
+            ? await this.deck.openDashboard()
+            : this.deck.app.press(this.kind, payload.settings);
       if (url) await streamDeck.system.openUrl(url);
       else if (!["timer", "pause", "pomodoro"].includes(this.kind))
         await action.showOk();

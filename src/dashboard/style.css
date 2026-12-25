@@ -465,13 +465,38 @@ button:disabled {
   gap: 12px;
   flex-wrap: wrap;
 }
-#nc-list {
+#nc-list,
+#track-form select {
   background: var(--base);
   border: 1px solid var(--line);
   border-radius: 8px;
   color: inherit;
   padding: 9px 14px;
   font: inherit;
+}
+#track-form select {
+  display: block;
+  margin-top: 5px;
+}
+.premium {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 0;
+}
+.premium input {
+  margin: 0;
+  accent-color: var(--green);
+}
+#pair-code {
+  min-width: 0;
+  flex: 1;
+}
+#browser-status {
+  color: var(--green);
+}
+#track-help {
+  overflow-wrap: anywhere;
 }
 #nc-bookmark {
   cursor: grab;

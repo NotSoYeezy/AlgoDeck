@@ -2,3 +2,4 @@ node_modules
 *.sdPlugin
 package-lock.json
 .preview
+dist

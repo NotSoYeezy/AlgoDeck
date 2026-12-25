@@ -70,6 +70,11 @@ function connect(
     root.append(label);
   }
   text("h3", catalog[k][0]);
+  if (k === "track")
+    text(
+      "p",
+      "Pair AlgoDeck Companion in Dashboard → Library. Press this key with a LeetCode or NeetCode problem open in the paired browser.",
+    );
   if (k === "infobar") field("view", "Show", views, "Session");
   field("label", "Label", "text", "", catalog[k][1]);
   if (k !== "infobar")

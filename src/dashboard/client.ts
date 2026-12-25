@@ -4,7 +4,10 @@ import type { Problem } from "../domain/model.ts";
 import { previewSolved } from "../domain/import-solved.ts";
 import { setupNeetCode } from "./neetcode.ts";
 import { solved } from "../domain/select.ts";
-type Data = ReturnType<typeof dashboardData> & { nonce: string };
+type Data = ReturnType<typeof dashboardData> & {
+  nonce: string;
+  browser?: string;
+};
 let data: Data;
 const plural = (n: number, unit: string) =>
   n + " " + unit + (n === 1 ? "" : "s");
@@ -129,6 +132,7 @@ function renderProblems() {
 }
 function render() {
   const { state: s, summary: v } = data;
+  if (data.browser) showBrowser(data.browser);
   el("import-count").textContent =
     s.importedSolved.length +
     " imported · " +
@@ -295,14 +299,18 @@ async function load() {
     el("live").className = "off";
   }
 }
+async function request(route: string, value: unknown): Promise<unknown> {
+  const res = await fetch("/" + route, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-AlgoDeck": data.nonce },
+    body: JSON.stringify(value),
+  });
+  if (!res.ok) throw Error(await res.json());
+  return res.json();
+}
 async function post(route: string, value: unknown) {
   try {
-    const res = await fetch("/" + route, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-AlgoDeck": data.nonce },
-      body: JSON.stringify(value),
-    });
-    if (!res.ok) throw Error(await res.json());
+    await request(route, value);
     if (route === "preferences" || route === "restore") dirty = false;
     message("Changes saved");
     await load();
@@ -460,10 +468,111 @@ for (const route of ["import", "restore"])
     };
     input.click();
   };
+const pairingCode = el("pair-code") as HTMLInputElement;
+function showBrowser(state: string) {
+  el("browser-panel").hidden = false;
+  el("browser-status").textContent = state;
+  el("unpair-browser").hidden = state === "Not paired";
+  el("pair-browser").textContent =
+    state === "Not paired" ? "Generate code" : "Replace code";
+  if (state === "Connected" || state === "Not paired") {
+    pairingCode.value = "";
+    el("pairing").hidden = true;
+  }
+}
+el("pair-browser").onclick = async () => {
+  if (
+    el("browser-status").textContent !== "Not paired" &&
+    !confirm("Disconnect the previous browser and generate a new pairing code?")
+  )
+    return;
+  try {
+    const code = await request("pair", {});
+    if (typeof code !== "string") throw Error("Pairing failed");
+    pairingCode.value = code;
+    el("pairing").hidden = false;
+    showBrowser("Waiting for extension");
+  } catch (e) {
+    message(String(e));
+  }
+};
+el("unpair-browser").onclick = async () => {
+  if (confirm("Disconnect the browser and revoke its code?"))
+    await post("unpair", {});
+};
+el("copy-code").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(pairingCode.value);
+    message("Pairing code copied");
+  } catch {
+    pairingCode.select();
+    message("Copy the selected code with Ctrl+C or Command+C");
+  }
+};
+setInterval(async () => {
+  if (document.hidden || el("library").hidden || el("browser-panel").hidden)
+    return;
+  try {
+    const response = await fetch("/browser");
+    if (response.ok) showBrowser(await response.json());
+  } catch {
+    el("browser-status").textContent = "Disconnected";
+  }
+}, 3000);
+const trackForm = el("track-form") as HTMLFormElement;
 function navigate() {
-  const id = ["history", "library"].includes(location.hash.slice(1))
-    ? location.hash.slice(1)
-    : "overview";
+  const track = location.hash.match(
+    /^#track\/(leetcode|neetcode)\/([a-z0-9-]{1,200})$/,
+  );
+  el("track-panel").hidden = !track;
+  if (track) {
+    const slug = track[2]!;
+    const isNeet = track[1] === "neetcode";
+    trackForm.reset();
+    el("track-help").textContent =
+      "This problem is new to your library (" +
+      slug +
+      "). " +
+      (isNeet
+        ? "Enter its LeetCode equivalent to remember this NeetCode link."
+        : "Check the title and add the missing details.");
+    const field = (name: string) =>
+      trackForm.elements.namedItem(name) as HTMLInputElement;
+    field("title").value = slug
+      .split("-")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+    field("slug").value = slug;
+    field("slug").readOnly = !isNeet;
+    trackForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const form = new FormData(trackForm);
+      if (
+        await post("track", {
+          id: Number(form.get("id")),
+          title: form.get("title"),
+          slug: String(form.get("slug")).trim(),
+          difficulty: form.get("difficulty"),
+          topics: String(form.get("topics"))
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          collections: ["browser"],
+          premium: form.has("premium"),
+          neetcodeSlug: isNeet ? slug : undefined,
+        })
+      ) {
+        location.hash = "library";
+        message("Session started. Return to your problem tab.");
+      }
+    };
+  }
+  const id =
+    track || location.hash === "#pair"
+      ? "library"
+      : ["history", "library"].includes(location.hash.slice(1))
+        ? location.hash.slice(1)
+        : "overview";
   for (const s of document.querySelectorAll("section")) s.hidden = s.id !== id;
   for (const a of document.querySelectorAll("nav a"))
     a.classList.toggle("active", a.getAttribute("href") === "#" + id);

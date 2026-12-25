@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>AlgoDeck Companion</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icon.png" width="32" height="32" alt="" />AlgoDeck
+    </header>
+    <div id="status" role="status">Connecting</div>
+    <p id="guide">
+      Open AlgoDeck → Library on this computer and generate a browser pairing
+      code.
+    </p>
+    <form>
+      <label for="code">Pairing code</label>
+      <input
+        id="code"
+        type="password"
+        placeholder="Paste code from dashboard"
+        required
+        autocomplete="off"
+        maxlength="42"
+      />
+      <button>Pair browser</button>
+    </form>
+    <div id="controls" hidden>
+      <button id="retry">Reconnect</button
+      ><button id="forget">Forget pairing</button>
+    </div>
+    <footer>
+      Only the site and problem slug are sent to your local plugin when you
+      press the key.
+    </footer>
+    <script src="popup.js"></script>
+  </body>
+</html>
