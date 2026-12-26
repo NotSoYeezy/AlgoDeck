@@ -29,6 +29,11 @@ jobs:
           name: AlgoDeck-Companion-${{ matrix.os }}
           path: dist/algodeck-browser
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AlgoDeck-Neo-Profiles-${{ matrix.os }}
+          path: dist/profiles/*.streamDeckProfile
+          if-no-files-found: error
 
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
@@ -49,6 +54,10 @@ jobs:
           path: packages
       - uses: actions/download-artifact@v4
         with:
+          name: AlgoDeck-Neo-Profiles-windows-latest
+          path: packages
+      - uses: actions/download-artifact@v4
+        with:
           name: AlgoDeck-Companion-windows-latest
           path: companion
       - name: Package the browser companion
@@ -61,4 +70,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --draft --generate-notes --title "AlgoDeck $GITHUB_REF_NAME" \
-            com.algodeck.practice.streamDeckPlugin AlgoDeck-Companion.zip
+            com.algodeck.practice.streamDeckPlugin AlgoDeck-Companion.zip *.streamDeckProfile

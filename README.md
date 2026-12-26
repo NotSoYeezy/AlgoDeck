@@ -25,9 +25,15 @@ npm run pack
 
 Double-click the resulting `com.algodeck.practice.streamDeckPlugin` in the project folder. On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`. The build also creates the optional browser extension in `dist/algodeck-browser/`.
 
+### Install a Neo profile
+
+When Stream Deck offers the bundled profiles, accept the prompt and choose **AlgoDeck Neo Starter** in the profile selector. It puts a full practice session on one page. **AlgoDeck Neo Practice** adds [four pages for practice, session controls, progress and topics](docs/guide.md#neo-profiles). Both are editable. Installing them leaves your current profile selected.
+
+Already installed AlgoDeck? If the profiles are missing, double-click the desired `.streamDeckProfile` file from the release or from `dist/profiles/` after a local build. Select your Neo when prompted.
+
 ## Your first session
 
-In the Stream Deck app, find **AlgoDeck** in the actions list. Drag these actions onto a blank page to match the preview above.
+**AlgoDeck Neo Starter** comes with this layout. To use your own profile instead, drag these actions from **AlgoDeck** onto a blank page.
 
 | Row    | Key 1          | Key 2         | Key 3          | Key 4          |
 | ------ | -------------- | ------------- | -------------- | -------------- |
@@ -39,7 +45,7 @@ In the Stream Deck app, find **AlgoDeck** in the actions list. Drag these action
 3. **Press one rating key** to finish. For example, **Good** on a first attempt schedules a review in seven days. AlgoDeck relies on your rating and does not detect accepted submissions.
 4. Press **Open Dashboard → History** to check your time, result, and review date.
 
-On a Neo, you can drag **Neo Infobar** onto the strip below the keys and select **Session**. That frees the timer key for **Smart Review**, which opens a problem when it's time to revisit it.
+The Starter Infobar shows your daily goal. To free the timer key for **Smart Review**, set **Neo Infobar → Show** to **Session** and replace **Session Timer** with **Smart Review**.
 
 ### What the rating keys mean
 

@@ -30,9 +30,11 @@ This key draws from `blind75`. It accepts either difficulty and either topic, ex
 - On upgrade or backup restore, AlgoDeck adds missing bundled problems up to the 20,000-problem limit. Existing IDs and slugs take precedence, preserving local tags, collection edits, ratings and schedules.
 - Clear **Start timer** to browse first. Press **Start Session** when ready. That key uses the last problem selected in AlgoDeck. Use **Track Current Problem** for a tab you opened yourself.
 
-### Suggested Neo pages
+### Neo profiles
 
-Build these pages manually. The Neo touch points let you change pages without interrupting an attempt.
+Choose a profile in Stream Deck after [installing the Neo profiles](../README.md#install-a-neo-profile). **AlgoDeck Neo Starter** puts the timer, pause, dashboard and four rating keys alongside Random Problem. Its Infobar shows Daily goal.
+
+**AlgoDeck Neo Practice** has four pages. Use the Neo touch points to move between them. Start a problem on **Practice**, move one page to **Session** to rate or skip it, then return to **Practice**. Page changes keep the timer running.
 
 | Page     | Top row                                                               | Bottom row                                                          |
 | -------- | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -41,7 +43,7 @@ Build these pages manually. The Neo touch points let you change pages without in
 | Progress | Collection Progress · Daily Goal · Streak · Interview Countdown       | Average Solve Time · Success Rate · Review Queue · Activity Heatmap |
 | Topics   | Trees · Graphs · Sliding Window · Stack                               | Binary Search · DP · Backtracking · All topics                      |
 
-For the last page, assign **Topic Selector** to all eight keys. Enter each topic name in its settings. On the final key, set Label to **All topics** and leave Topic empty.
+The Infobar shows **Daily goal** on Practice, **Session** on Session, **Pomodoro** on Progress and **Review queue** on Topics. On Topics, press a topic to filter practice, or press **All topics** to clear the filter. To customize a topic key, change its **Topic** setting. **Track Current Problem** requires the optional [browser companion](#browser-companion).
 
 **Neo Infobar** is display-only. Choose Session, Daily goal, Interview, Pomodoro, Streak, Review queue, or Mock. You can also put **Topic Progress** and **Daily Study Time** on regular keys. Pressing any statistics key opens the dashboard.
 

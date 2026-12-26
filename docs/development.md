@@ -12,7 +12,7 @@ npm test
 npm run pack
 ```
 
-The installer, extension build, and dependency directory are generated locally and excluded from Git. The [CI workflow](../.github/workflows/ci.yml) builds on Windows and macOS and uploads the plugin and companion separately.
+The installer, profiles, extension build and dependency directory are generated locally and excluded from Git. The [CI workflow](../.github/workflows/ci.yml) builds on Windows and macOS and uploads the plugin, Neo profiles and companion separately.
 
 | Command             | Result                                                                                                                                                     |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -25,11 +25,17 @@ The installer, extension build, and dependency directory are generated locally a
 
 Edit the source in [src](../src), [property-inspector](../property-inspector), and [extension](../extension). The [build script](../scripts/build.mjs) generates the manifest from the [action catalog](../src/actions/catalog.ts). Reload an unpacked browser extension after rebuilding.
 
+## Neo profiles
+
+Edit [the layout definitions](../scripts/profiles.ts) to change a row or Infobar view. Each build generates both editable profiles in the plugin's `profiles/` folder and copies them to `dist/profiles/` for standalone import. No local device identifier or personal profile is needed. The [profile tests](../tests/profiles.test.ts) open the archives and check page references, action registration, coordinates, settings and standalone copies.
+
+For a hardware check, accept the profiles on a fresh install and verify the current profile stays selected. Switch to Starter and finish a problem. In Practice, select a topic on page four, start a problem on page one and rate it on page two. Check that the Infobar changes with each page and that the attempt appears once in History.
+
 ## GitHub packages
 
-Pushes, pull requests and **Actions → Check AlgoDeck → Run workflow** build the installer and companion on Windows and macOS. Download artifacts from the completed run and extract them before installation.
+Pushes, pull requests and **Actions → Check AlgoDeck → Run workflow** build the installer, profiles and companion on Windows and macOS. Download artifacts from the completed run and extract them before installation.
 
-Pushing a tag matching `v` plus the version in `package.json` (for example, `v0.5.0`) also creates a **draft** GitHub Release after both builds pass. The draft includes the cross-platform `com.algodeck.practice.streamDeckPlugin` installer and `AlgoDeck-Companion.zip` with its manifest at the ZIP root. Review the draft and publish it when ready.
+Pushing a tag matching `v` plus the version in `package.json` (for example, `v0.5.1`) also creates a **draft** GitHub Release after both builds pass. The draft includes the cross-platform `com.algodeck.practice.streamDeckPlugin` installer, both standalone `.streamDeckProfile` files and `AlgoDeck-Companion.zip` with its manifest at the ZIP root. Review the draft and publish it when ready.
 
 ## Refresh the problem catalog
 
